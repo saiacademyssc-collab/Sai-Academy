@@ -28,6 +28,7 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
+    cache: 'no-store',
     ...init,
     headers: {
       'Content-Type': 'application/json',

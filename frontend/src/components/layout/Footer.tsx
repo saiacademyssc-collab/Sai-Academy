@@ -1,5 +1,5 @@
 import { ClipboardList, Mail, MapPin, Phone } from 'lucide-react';
-import type { AcademyInfo } from '../../types/academy';
+import type { AcademyInfo, CourseDomain } from '../../types/academy';
 import {
   DISPLAY_LANDLINE,
   DISPLAY_MOBILE,
@@ -10,6 +10,7 @@ import { Logo } from '../common/Logo';
 
 interface FooterProps {
   info: AcademyInfo;
+  domains: CourseDomain[];
   onNavigateHome: (sectionId?: string) => void;
   onNavigateCourses: (domainSlug?: string) => void;
   onOpenEnquiry: () => void;
@@ -17,6 +18,7 @@ interface FooterProps {
 
 export function Footer({
   info,
+  domains,
   onNavigateHome,
   onNavigateCourses,
   onOpenEnquiry,
@@ -47,60 +49,17 @@ export function Footer({
               Domains
             </h3>
             <ul className="space-y-2.5 text-sm text-white/85">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateCourses('fire-safety')}
-                  className="hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  Fire &amp; Safety
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateCourses('cad-engineering')}
-                  className="hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  CAD &amp; 3D Modeling
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateCourses('computer-software')}
-                  className="hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  Computer &amp; IT
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateCourses('accounting-business')}
-                  className="hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  Accounting &amp; Tally
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateCourses('animation-multimedia')}
-                  className="hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  Animation
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigateCourses('graphics-design')}
-                  className="hover:text-orange-300 transition-colors cursor-pointer"
-                >
-                  Design Studio
-                </button>
-              </li>
+              {domains.slice(0, 6).map((domain) => (
+                <li key={domain.id}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateCourses(domain.slug)}
+                    className="hover:text-orange-300 transition-colors cursor-pointer text-left"
+                  >
+                    {domain.shortName}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -117,13 +76,13 @@ export function Footer({
                     href={`tel:+91${RAW_MOBILE}`}
                     className="block hover:text-orange-300 transition-colors font-medium"
                   >
-                    {DISPLAY_MOBILE}
+                    {info.mobileDisplay || DISPLAY_MOBILE}
                   </a>
                   <a
                     href={`tel:${RAW_LANDLINE}`}
                     className="block hover:text-orange-300 transition-colors text-white/75"
                   >
-                    {DISPLAY_LANDLINE}
+                    {info.landlineDisplay || DISPLAY_LANDLINE}
                   </a>
                 </div>
               </li>

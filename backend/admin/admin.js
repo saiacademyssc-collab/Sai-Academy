@@ -40,7 +40,11 @@ async function api(path, options = {}) {
   if (state.token) {
     headers.Authorization = `Bearer ${state.token}`;
   }
-  const res = await fetch(`/api/v1/admin${path}`, { ...options, headers });
+  const res = await fetch(`/api/v1/admin${path}`, {
+    cache: 'no-store',
+    ...options,
+    headers,
+  });
   const data = await res.json().catch(() => ({}));
 
   if (res.status === 401 && path !== '/login') {

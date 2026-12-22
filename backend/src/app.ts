@@ -11,6 +11,8 @@ export function createApp() {
 
   // Respect Cloudflare / cloud reverse-proxy forwarding headers
   app.set('trust proxy', 1);
+  // Prevent stale 304/edge caching so Admin edits appear immediately on the frontend
+  app.set('etag', false);
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -89,6 +91,16 @@ export function createApp() {
         'GET/POST/DELETE /api/v1/admin/reviews',
       ],
     });
+  });
+
+  app.use('/api/v1', (_req, res, next) => {
+    res.setHeader(
+      'Cache-Control',
+      'no-store, no-cache, must-revalidate, proxy-revalidate'
+    );
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    next();
   });
 
   app.use('/api/v1', apiRoutes);

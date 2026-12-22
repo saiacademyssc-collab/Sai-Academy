@@ -35,6 +35,11 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Re-fetch latest live data when switching between Home and Courses pages
+  useEffect(() => {
+    void academy.refresh();
+  }, [route.page, academy.refresh]);
+
   const totalCourses = academy.domains.reduce(
     (sum, d) =>
       sum + d.subdomains.reduce((inner, sd) => inner + sd.courses.length, 0),
@@ -51,6 +56,7 @@ export function App() {
       </a>
 
       <Navbar
+        info={academy.info}
         currentPage={route.page}
         onNavigateHome={route.navigateHome}
         onNavigateCourses={route.navigateCourses}
@@ -104,6 +110,7 @@ export function App() {
 
       <Footer
         info={academy.info}
+        domains={academy.domains}
         onNavigateHome={route.navigateHome}
         onNavigateCourses={route.navigateCourses}
         onOpenEnquiry={() => setEnquiryOpen(true)}

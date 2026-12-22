@@ -22,6 +22,7 @@ export interface AcademyState {
   totalVotes: number;
   inquiryOptions: string[];
   apiConnected: boolean;
+  refresh: () => Promise<void>;
   addReviewLocal: (review: PublicReview, avg: number, total: number) => void;
 }
 
@@ -34,38 +35,54 @@ export function useAcademyData(): AcademyState {
   const [totalVotes, setTotalVotes] = useState<number>(SEED_REVIEWS.length);
   const [apiConnected, setApiConnected] = useState(false);
 
-  useEffect(() => {
+  const refresh = useCallback(async () => {
     if (!HAS_REMOTE_API) {
       return;
     }
 
-    let active = true;
-
-    async function hydrateFromApi() {
-      try {
-        const [overview, domainsRes, reviewsRes] = await Promise.all([
-          academyApi.getOverview(),
-          academyApi.getDomains(),
-          academyApi.getReviews(),
-        ]);
-        if (!active) return;
-        setInfo(overview.info);
-        setDivisions(overview.divisions);
-        setDomains(domainsRes.domains);
-        setReviews(reviewsRes.reviews);
-        setAverageRating(reviewsRes.averageRating);
-        setTotalVotes(reviewsRes.totalVotes);
-        setApiConnected(true);
-      } catch {
-        if (active) setApiConnected(false);
-      }
+    try {
+      const [overview, domainsRes, reviewsRes] = await Promise.all([
+        academyApi.getOverview(),
+        academyApi.getDomains(),
+        academyApi.getReviews(),
+      ]);
+      setInfo(overview.info);
+      setDivisions(overview.divisions);
+      setDomains(domainsRes.domains);
+      setReviews(reviewsRes.reviews);
+      setAverageRating(reviewsRes.averageRating);
+      setTotalVotes(reviewsRes.totalVotes);
+      setApiConnected(true);
+    } catch {
+      setApiConnected(false);
     }
-
-    hydrateFromApi();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  // Fetch on mount
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  // Re-sync automatically when visitor returns to tab (so Admin changes appear right away!)
+  useEffect(() => {
+    if (!HAS_REMOTE_API) return;
+
+    const onFocus = () => {
+      void refresh();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void refresh();
+      }
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [refresh]);
 
   const addReviewLocal = useCallback(
     (review: PublicReview, avg: number, total: number) => {
@@ -97,6 +114,7 @@ export function useAcademyData(): AcademyState {
     totalVotes,
     inquiryOptions,
     apiConnected,
+    refresh,
     addReviewLocal,
   };
 }

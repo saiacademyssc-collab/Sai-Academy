@@ -66,20 +66,26 @@ export async function getStore(): Promise<StoreData> {
 
 export async function saveStore(data: StoreData): Promise<StoreData> {
   const updatedAt = new Date();
+  const cleanInfo = structuredClone(data.info);
+  const cleanDivisions = structuredClone(data.divisions);
+  const cleanDomains = structuredClone(data.domains);
+
   await AcademyStoreModel.findOneAndUpdate(
     { key: STORE_KEY },
     {
       $set: {
-        info: data.info,
-        divisions: data.divisions,
-        domains: data.domains,
+        info: cleanInfo,
+        divisions: cleanDivisions,
+        domains: cleanDomains,
         updatedAt,
       },
     },
     { upsert: true, new: true }
   );
   return {
-    ...data,
+    info: cleanInfo,
+    divisions: cleanDivisions,
+    domains: cleanDomains,
     updatedAt: updatedAt.toISOString(),
   };
 }

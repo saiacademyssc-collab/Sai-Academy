@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { ClipboardList, Menu, Phone, X } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import type { PageRoute } from '../../hooks/useHashRoute';
+import type { AcademyInfo } from '../../types/academy';
 import { DISPLAY_MOBILE, RAW_MOBILE } from '../../utils/whatsapp';
 
 interface NavbarProps {
+  info: AcademyInfo;
   currentPage: PageRoute;
   onNavigateHome: (sectionId?: string) => void;
   onNavigateCourses: (domainSlug?: string) => void;
@@ -12,6 +14,7 @@ interface NavbarProps {
 }
 
 export function Navbar({
+  info,
   currentPage,
   onNavigateHome,
   onNavigateCourses,
@@ -67,14 +70,17 @@ export function Navbar({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
           <p className="truncate font-medium">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-2 align-middle" />
-            Since 2001 &bull; <span className="text-orange-300 font-semibold">35% Off</span> Safety Diplomas &bull; <span className="text-orange-300 font-semibold">50% Off</span> Spoken English + Free Material
+            Since {info.foundedYear} &bull;{' '}
+            {info.offers && info.offers.length > 0
+              ? info.offers.slice(0, 2).join(' • ')
+              : 'Admissions Open'}
           </p>
           <a
             href={`tel:+91${RAW_MOBILE}`}
             className="hidden sm:inline-flex items-center gap-1.5 shrink-0 font-semibold text-white/90 hover:text-orange-300 transition-colors"
           >
             <Phone className="w-3.5 h-3.5 text-primary" />
-            {DISPLAY_MOBILE}
+            {info.mobileDisplay || DISPLAY_MOBILE}
           </a>
         </div>
       </div>
