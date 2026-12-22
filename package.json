@@ -1,0 +1,18 @@
+{
+  "name": "sai-academy-fullstack",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SAI Academy & Sun Software College — Clean Frontend (React + Vite) and Backend (Express + TypeScript) Architecture",
+  "scripts": {
+    "install:frontend": "npm --prefix frontend install",
+    "install:backend": "npm --prefix backend install",
+    "install:all": "npm run install:frontend && npm run install:backend",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run build && npm --prefix backend run start",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "start:backend": "npm --prefix backend run start",
+    "preview:frontend": "npm --prefix frontend run preview"
+  }
+}

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAI Academy — Admin Management Portal</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="/admin/favicon.png" />
+    <link rel="apple-touch-icon" href="/admin/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body>
+    <!-- Login View -->
+    <div id="login-view" class="login-shell">
+      <div class="login-card">
+        <div class="brand-lockup">
+          <div class="brand-mark-img">
+            <img src="/admin/sai-logo-mark.png" alt="SAI Academy logo" />
+          </div>
+          <div>
+            <h1>SAI <span>ACADEMY</span></h1>
+            <p>Admin Management Portal</p>
+          </div>
+        </div>
+        <p class="login-desc">
+          Sign in to manage domains, sub-domains, courses, design services,
+          academy details, opening hours, student enquiries, and reviews.
+        </p>
+        <form id="login-form" class="form-stack">
+          <label class="field">
+            <span>Username</span>
+            <input
+              id="login-username"
+              type="text"
+              autocomplete="username"
+              required
+              placeholder="admin"
+            />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter admin password"
+            />
+          </label>
+          <p id="login-error" class="form-error hidden" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-full">
+            Sign In to Admin Portal
+          </button>
+        </form>
+        <p class="login-hint">
+          Default dev login is configured in <code>backend/.env</code>.
+        </p>
+      </div>
+    </div>
+
+    <!-- Dashboard App Shell -->
+    <div id="app-view" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="brand-lockup light">
+            <div class="brand-mark-img">
+              <img src="/admin/sai-logo-mark.png" alt="SAI Academy logo" />
+            </div>
+            <div>
+              <h2>SAI <span>ACADEMY</span></h2>
+              <p>Backend Admin</p>
+            </div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <button type="button" class="nav-btn active" data-tab="overview">
+            Overview
+          </button>
+          <button type="button" class="nav-btn" data-tab="courses">
+            Courses &amp; Domains
+          </button>
+          <button type="button" class="nav-btn" data-tab="inquiries">
+            Enquiries
+            <span id="nav-new-badge" class="nav-badge hidden">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="reviews">
+            Reviews
+          </button>
+          <button type="button" class="nav-btn" data-tab="settings">
+            Academy Info &amp; Hours
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <span id="admin-user-label" class="user-label">Signed in as admin</span>
+          <button id="logout-btn" type="button" class="btn btn-outline-light btn-sm">
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Dashboard Overview</h1>
+            <p id="page-subtitle" class="topbar-sub">
+              Manage your live SAI Academy website content from one place.
+            </p>
+          </div>
+          <div class="topbar-actions">
+            <button id="refresh-btn" type="button" class="btn btn-outline btn-sm">
+              Refresh Data
+            </button>
+          </div>
+        </header>
+
+        <!-- Overview Tab -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Quick Management Actions</h2>
+              <span id="last-updated-label" class="muted-text"></span>
+            </div>
+            <div class="quick-grid">
+              <button type="button" class="quick-card" data-jump="courses">
+                <strong>Manage Courses &amp; Domains</strong>
+                <span>Add, edit, or delete domains, sub-domains, courses, and services.</span>
+              </button>
+              <button type="button" class="quick-card" data-jump="inquiries">
+                <strong>Follow Up Enquiries</strong>
+                <span>Review incoming student leads and update contact status.</span>
+              </button>
+              <button type="button" class="quick-card" data-jump="reviews">
+                <strong>Moderate Reviews</strong>
+                <span>Inspect student reviews (with private phone) or add/remove entries.</span>
+              </button>
+              <button type="button" class="quick-card" data-jump="settings">
+                <strong>Update Academy Info</strong>
+                <span>Edit About text, offers, contacts, and weekly opening hours.</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Courses & Domains Tab -->
+        <section id="tab-courses" class="tab-panel">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <input
+                id="admin-course-search"
+                type="search"
+                placeholder="Search domains, sub-domains, or courses..."
+              />
+            </div>
+            <button id="add-domain-btn" type="button" class="btn btn-primary">
+              + Add Domain
+            </button>
+          </div>
+          <div id="domains-container" class="domains-list"></div>
+        </section>
+
+        <!-- Enquiries Tab -->
+        <section id="tab-inquiries" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2>Student Enquiries</h2>
+              <span id="inquiries-count" class="muted-text">0 total</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / Date</th>
+                    <th>Student</th>
+                    <th>Course / Service</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inquiries-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reviews Tab -->
+        <section id="tab-reviews" class="tab-panel">
+          <div class="toolbar">
+            <span id="reviews-summary" class="muted-text"></span>
+            <button id="add-review-btn" type="button" class="btn btn-primary">
+              + Add Review
+            </button>
+          </div>
+          <div class="panel-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Posted</th>
+                    <th>Reviewer</th>
+                    <th>Phone (Private)</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reviews-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="tab-panel">
+          <form id="settings-form" class="settings-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>Brand &amp; Contact Details</h2>
+              </div>
+              <div class="form-grid-2">
+                <label class="field">
+                  <span>Academy Name</span>
+                  <input id="set-name" type="text" required />
+                </label>
+                <label class="field">
+                  <span>Tagline</span>
+                  <input id="set-tagline" type="text" required />
+                </label>
+                <label class="field">
+                  <span>Certification</span>
+                  <input id="set-certification" type="text" />
+                </label>
+                <label class="field">
+                  <span>Founded Year</span>
+                  <input id="set-founded" type="number" min="1950" max="2100" />
+                </label>
+                <label class="field">
+                  <span>Founder / Promoter</span>
+                  <input id="set-founder" type="text" />
+                </label>
+                <label class="field">
+                  <span>Mobile (Display)</span>
+                  <input id="set-mobile-display" type="text" />
+                </label>
+                <label class="field">
+                  <span>Landline (Display)</span>
+                  <input id="set-landline-display" type="text" />
+                </label>
+                <label class="field">
+                  <span>Address Line 1</span>
+                  <input id="set-addr1" type="text" />
+                </label>
+                <label class="field">
+                  <span>Address Line 2</span>
+                  <input id="set-addr2" type="text" />
+                </label>
+                <label class="field">
+                  <span>District Line</span>
+                  <input id="set-district" type="text" />
+                </label>
+              </div>
+              <label class="field mt-12">
+                <span>Offers (one per line)</span>
+                <textarea id="set-offers" rows="4"></textarea>
+              </label>
+              <label class="field mt-12">
+                <span>About Summary (English)</span>
+                <textarea id="set-about-en" rows="3"></textarea>
+              </label>
+              <label class="field mt-12">
+                <span>About Summary (Tamil)</span>
+                <textarea id="set-about-ta" rows="3"></textarea>
+              </label>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>Weekly Opening Hours</h2>
+              </div>
+              <div id="schedule-editor" class="schedule-editor"></div>
+              <div class="settings-save-row">
+                <button type="submit" class="btn btn-primary">
+                  Save Academy Settings
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- Reusable Modal Dialog -->
+    <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modal-title">Edit Item</h3>
+          <button id="modal-close" type="button" class="icon-btn" aria-label="Close">
+            &times;
+          </button>
+        </div>
+        <form id="modal-form" class="modal-body"></form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <script type="module" src="/admin/admin.js"></script>
+  </body>
+</html>
