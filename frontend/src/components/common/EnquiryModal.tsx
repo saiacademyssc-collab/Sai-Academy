@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Phone, X } from 'lucide-react';
 import { academyApi } from '../../services/api';
-import type { CourseDomain } from '../../types/academy';
+import type { AcademyInfo, CourseDomain } from '../../types/academy';
 import {
   buildWhatsAppGeneralUrl,
   DISPLAY_MOBILE,
@@ -14,10 +14,16 @@ import saiLogoMark from '../../assets/sai-logo-mark.png';
 interface EnquiryModalProps {
   isOpen: boolean;
   onClose: () => void;
+  info: AcademyInfo;
   domains: CourseDomain[];
 }
 
-export function EnquiryModal({ isOpen, onClose, domains }: EnquiryModalProps) {
+export function EnquiryModal({
+  isOpen,
+  onClose,
+  info,
+  domains,
+}: EnquiryModalProps) {
   const defaultDomain = domains[0];
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -134,16 +140,17 @@ export function EnquiryModal({ isOpen, onClose, domains }: EnquiryModalProps) {
             </div>
             <div>
               <p className="text-[11px] font-display font-bold uppercase tracking-[0.14em] text-white/85">
-                SAI Academy &middot; Since 2001
+                {info.name} &middot; Since {info.foundedYear}
               </p>
               <h2
                 id="enquiry-modal-title"
                 className="mt-0.5 font-display font-extrabold text-xl sm:text-2xl leading-tight"
               >
-                Admission Enquiry Form
+                {info.siteContent?.enquiryModalTitle || 'Admission Enquiry Form'}
               </h2>
               <p className="mt-0.5 text-xs text-white/90">
-                35% Off Safety Diplomas &bull; 50% Off Spoken English
+                {info.siteContent?.enquiryModalOffer ||
+                  '35% Off Safety Diplomas • 50% Off Spoken English'}
               </p>
             </div>
           </div>

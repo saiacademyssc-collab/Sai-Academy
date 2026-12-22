@@ -84,6 +84,10 @@ function switchTab(tab) {
       'Student Reviews',
       'Review ratings and comments. Phone numbers are visible only to admins.',
     ],
+    content: [
+      'Website Texts & Offers',
+      'Edit every headline, announcement bar, offer banner, and popup message live.',
+    ],
     settings: [
       'Academy Info & Schedule',
       'Update contact info, offers, English/Tamil About text, and weekly hours.',
@@ -355,8 +359,27 @@ function renderSettings() {
   $('#set-addr2').value = info.addressLine2 || '';
   $('#set-district').value = info.districtLine || '';
   $('#set-offers').value = (info.offers || []).join('\n');
+  $('#set-about-headline').value = info.about?.headline || '';
+  $('#set-views-count').value = info.about?.viewsCount ?? 0;
+  $('#set-about-highlights').value = (info.about?.englishHighlights || []).join('\n');
   $('#set-about-en').value = info.about?.englishSummary || '';
   $('#set-about-ta').value = info.about?.tamilSummary || '';
+
+  const c = info.siteContent || {};
+  $('#cnt-announcement').value = c.announcementText || '';
+  $('#cnt-hero-title').value = c.heroTitle || '';
+  $('#cnt-hero-highlight').value = c.heroHighlight || '';
+  $('#cnt-hero-subtitle').value = c.heroSubtitle || '';
+  $('#cnt-hero-offer-title').value = c.heroOfferTitle || '';
+  $('#cnt-hero-offer-sub').value = c.heroOfferSubtitle || '';
+  $('#cnt-band-eyebrow').value = c.offerBandEyebrow || '';
+  $('#cnt-band-headline').value = c.offerBandHeadline || '';
+  $('#cnt-band-subtext').value = c.offerBandSubtext || '';
+  $('#cnt-modal-title').value = c.enquiryModalTitle || '';
+  $('#cnt-modal-offer').value = c.enquiryModalOffer || '';
+  $('#cnt-contact-eyebrow').value = c.contactEyebrow || '';
+  $('#cnt-contact-headline').value = c.contactHeadline || '';
+  $('#cnt-contact-subtext').value = c.contactSubtext || '';
 
   $('#schedule-editor').innerHTML = (info.schedule || [])
     .map(
@@ -751,6 +774,38 @@ $('#reviews-tbody').addEventListener('click', async (e) => {
   }
 });
 
+// Texts & Offers save
+$('#content-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/academy', {
+      method: 'PUT',
+      body: JSON.stringify({
+        siteContent: {
+          announcementText: $('#cnt-announcement').value.trim(),
+          heroTitle: $('#cnt-hero-title').value.trim(),
+          heroHighlight: $('#cnt-hero-highlight').value.trim(),
+          heroSubtitle: $('#cnt-hero-subtitle').value.trim(),
+          heroOfferTitle: $('#cnt-hero-offer-title').value.trim(),
+          heroOfferSubtitle: $('#cnt-hero-offer-sub').value.trim(),
+          offerBandEyebrow: $('#cnt-band-eyebrow').value.trim(),
+          offerBandHeadline: $('#cnt-band-headline').value.trim(),
+          offerBandSubtext: $('#cnt-band-subtext').value.trim(),
+          enquiryModalTitle: $('#cnt-modal-title').value.trim(),
+          enquiryModalOffer: $('#cnt-modal-offer').value.trim(),
+          contactEyebrow: $('#cnt-contact-eyebrow').value.trim(),
+          contactHeadline: $('#cnt-contact-headline').value.trim(),
+          contactSubtext: $('#cnt-contact-subtext').value.trim(),
+        },
+      }),
+    });
+    await loadAllData();
+    showToast('Website texts & offers saved');
+  } catch (err) {
+    showToast(err.message, true);
+  }
+});
+
 // Settings save
 $('#settings-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -770,6 +825,11 @@ $('#settings-form').addEventListener('submit', async (e) => {
       .map((line) => line.trim())
       .filter(Boolean);
 
+    const englishHighlights = $('#set-about-highlights')
+      .value.split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+
     await api('/academy', {
       method: 'PUT',
       body: JSON.stringify({
@@ -785,6 +845,9 @@ $('#settings-form').addEventListener('submit', async (e) => {
         districtLine: $('#set-district').value.trim(),
         offers,
         about: {
+          headline: $('#set-about-headline').value.trim(),
+          viewsCount: Number($('#set-views-count').value) || 0,
+          englishHighlights,
           englishSummary: $('#set-about-en').value.trim(),
           tamilSummary: $('#set-about-ta').value.trim(),
         },

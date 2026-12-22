@@ -70,10 +70,8 @@ export function Navbar({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
           <p className="truncate font-medium">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-2 align-middle" />
-            Since {info.foundedYear} &bull;{' '}
-            {info.offers && info.offers.length > 0
-              ? info.offers.slice(0, 2).join(' • ')
-              : 'Admissions Open'}
+            {info.siteContent?.announcementText ||
+              `Since ${info.foundedYear} • ${(info.offers || []).slice(0, 2).join(' • ') || 'Admissions Open'}`}
           </p>
           <a
             href={`tel:+91${RAW_MOBILE}`}

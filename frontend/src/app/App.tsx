@@ -91,7 +91,10 @@ export function App() {
               domains={academy.domains}
               onOpenCourses={route.navigateCourses}
             />
-            <OrangeStatementBand onOpenEnquiry={() => setEnquiryOpen(true)} />
+            <OrangeStatementBand
+              info={academy.info}
+              onOpenEnquiry={() => setEnquiryOpen(true)}
+            />
             <GallerySection />
             <ScheduleAndReviewsSection
               schedule={academy.info.schedule}
@@ -120,6 +123,7 @@ export function App() {
       <EnquiryModal
         isOpen={enquiryOpen}
         onClose={() => setEnquiryOpen(false)}
+        info={academy.info}
         domains={academy.domains}
       />
     </div>

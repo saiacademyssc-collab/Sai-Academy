@@ -42,6 +42,27 @@ export const ACADEMY_INFO: AcademyInfo = {
     'Exclusive Summer Offers on CAD, Computer & Design Courses',
     'Free Spoken English Material with CAD Course Admissions',
   ],
+  siteContent: {
+    announcementText:
+      'Since 2001 • 35% Off Safety Diplomas • 50% Off Spoken English + Free Material',
+    heroTitle: 'Empowering minds for',
+    heroHighlight: 'lasting careers.',
+    heroSubtitle:
+      'SAI Academy — unit of Sun Software College (Est. 2001). Job-oriented Fire & Safety Management, Civil/Mechanical/Electrical CAD, Computer Education, Tally Prime/ERP 9, Animation, Mobile & CCTV Service, Aviation & Logistics, and Spoken English.',
+    heroOfferTitle: '35% Off Safety • 50% Off Spoken English',
+    heroOfferSubtitle: 'Plus free study materials on select courses',
+    offerBandEyebrow: 'Exclusive Offers • Limited Seats',
+    offerBandHeadline:
+      '35% discount on Safety diplomas & 50% off Spoken English with free study materials.',
+    offerBandSubtext:
+      'Be a Safety Professional. Be a Life Saver. Build a Better Future at SAI Academy.',
+    enquiryModalTitle: 'Admission Enquiry Form',
+    enquiryModalOffer: '35% Off Safety Diplomas • 50% Off Spoken English',
+    contactEyebrow: 'Enroll Now · Admissions Open',
+    contactHeadline: 'Visit our Mayiladuthurai campus or send an enquiry.',
+    contactSubtext:
+      'Get complete syllabus details, current fee discounts, summer offers, and flexible batch timings directly from our faculty desk.',
+  },
   about: {
     headline: 'Empowering minds and transforming futures since 2001.',
     unitOf: 'SAI Academy — Unit of Sun Software College',

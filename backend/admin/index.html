@@ -92,6 +92,9 @@
           <button type="button" class="nav-btn" data-tab="reviews">
             Reviews
           </button>
+          <button type="button" class="nav-btn" data-tab="content">
+            Texts &amp; Offers
+          </button>
           <button type="button" class="nav-btn" data-tab="settings">
             Academy Info &amp; Hours
           </button>
@@ -140,6 +143,10 @@
               <button type="button" class="quick-card" data-jump="reviews">
                 <strong>Moderate Reviews</strong>
                 <span>Inspect student reviews (with private phone) or add/remove entries.</span>
+              </button>
+              <button type="button" class="quick-card" data-jump="content">
+                <strong>Edit Texts &amp; Offers</strong>
+                <span>Update top banner, hero heading, discount bands, and enquiry popup text.</span>
               </button>
               <button type="button" class="quick-card" data-jump="settings">
                 <strong>Update Academy Info</strong>
@@ -218,6 +225,94 @@
           </div>
         </section>
 
+        <!-- Texts & Offers Tab -->
+        <section id="tab-content" class="tab-panel">
+          <form id="content-form" class="settings-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>Top Banner &amp; Hero Section</h2>
+              </div>
+              <div class="form-stack">
+                <label class="field">
+                  <span>Top Announcement Bar Text</span>
+                  <input id="cnt-announcement" type="text" placeholder="Since 2001 • 35% Off Safety Diplomas..." />
+                </label>
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>Hero Heading (Main)</span>
+                    <input id="cnt-hero-title" type="text" placeholder="Empowering minds for" />
+                  </label>
+                  <label class="field">
+                    <span>Hero Heading (Orange Highlight)</span>
+                    <input id="cnt-hero-highlight" type="text" placeholder="lasting careers." />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Hero Subtitle Paragraph</span>
+                  <textarea id="cnt-hero-subtitle" rows="3"></textarea>
+                </label>
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>Hero Photo Offer Title</span>
+                    <input id="cnt-hero-offer-title" type="text" />
+                  </label>
+                  <label class="field">
+                    <span>Hero Photo Offer Subtext</span>
+                    <input id="cnt-hero-offer-sub" type="text" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>Offer Band, Popup &amp; Contact CTA</h2>
+              </div>
+              <div class="form-stack">
+                <label class="field">
+                  <span>Orange Band Eyebrow</span>
+                  <input id="cnt-band-eyebrow" type="text" />
+                </label>
+                <label class="field">
+                  <span>Orange Band Headline</span>
+                  <textarea id="cnt-band-headline" rows="2"></textarea>
+                </label>
+                <label class="field">
+                  <span>Orange Band Subtext</span>
+                  <input id="cnt-band-subtext" type="text" />
+                </label>
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>Enquiry Popup Title</span>
+                    <input id="cnt-modal-title" type="text" />
+                  </label>
+                  <label class="field">
+                    <span>Enquiry Popup Offer Line</span>
+                    <input id="cnt-modal-offer" type="text" />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Contact Section Eyebrow</span>
+                  <input id="cnt-contact-eyebrow" type="text" />
+                </label>
+                <label class="field">
+                  <span>Contact Section Headline</span>
+                  <input id="cnt-contact-headline" type="text" />
+                </label>
+                <label class="field">
+                  <span>Contact Section Subtext</span>
+                  <textarea id="cnt-contact-subtext" rows="2"></textarea>
+                </label>
+                <div class="settings-save-row">
+                  <button type="submit" class="btn btn-primary">
+                    Save All Texts &amp; Offers
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
         <!-- Settings Tab -->
         <section id="tab-settings" class="tab-panel">
           <form id="settings-form" class="settings-grid">
@@ -270,6 +365,20 @@
               <label class="field mt-12">
                 <span>Offers (one per line)</span>
                 <textarea id="set-offers" rows="4"></textarea>
+              </label>
+              <div class="form-grid-2 mt-12">
+                <label class="field">
+                  <span>About Headline</span>
+                  <input id="set-about-headline" type="text" />
+                </label>
+                <label class="field">
+                  <span>Profile Views Count</span>
+                  <input id="set-views-count" type="number" min="0" />
+                </label>
+              </div>
+              <label class="field mt-12">
+                <span>About Highlights (one per line)</span>
+                <textarea id="set-about-highlights" rows="4"></textarea>
               </label>
               <label class="field mt-12">
                 <span>About Summary (English)</span>

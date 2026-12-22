@@ -56,8 +56,16 @@ export async function getStore(): Promise<StoreData> {
   if (!doc) {
     throw new Error('Failed to load academy store from MongoDB.');
   }
+  // Ensure newly added siteContent keys always exist on legacy documents
+  const mergedInfo: AcademyInfo = {
+    ...doc.info,
+    siteContent: {
+      ...ACADEMY_INFO.siteContent!,
+      ...(doc.info.siteContent ?? {}),
+    },
+  };
   return {
-    info: doc.info,
+    info: mergedInfo,
     divisions: doc.divisions,
     domains: doc.domains,
     updatedAt: new Date(doc.updatedAt).toISOString(),
@@ -100,6 +108,13 @@ export async function updateAcademyInfo(
     about: patch.about
       ? { ...store.info.about, ...patch.about }
       : store.info.about,
+    siteContent: patch.siteContent
+      ? {
+          ...ACADEMY_INFO.siteContent!,
+          ...(store.info.siteContent ?? {}),
+          ...patch.siteContent,
+        }
+      : store.info.siteContent,
   };
   await saveStore(store);
   return store.info;

@@ -60,6 +60,23 @@ export interface AcademyAbout {
   viewsCount: number;
 }
 
+export interface SiteContent {
+  announcementText: string;
+  heroTitle: string;
+  heroHighlight: string;
+  heroSubtitle: string;
+  heroOfferTitle: string;
+  heroOfferSubtitle: string;
+  offerBandEyebrow: string;
+  offerBandHeadline: string;
+  offerBandSubtext: string;
+  enquiryModalTitle: string;
+  enquiryModalOffer: string;
+  contactEyebrow: string;
+  contactHeadline: string;
+  contactSubtext: string;
+}
+
 export interface AcademyInfo {
   name: string;
   tagline: string;
@@ -81,6 +98,7 @@ export interface AcademyInfo {
   whatsappNumber: string;
   emails: AcademyEmail[];
   offers: string[];
+  siteContent?: SiteContent;
   about: AcademyAbout;
   schedule: ScheduleDay[];
 }

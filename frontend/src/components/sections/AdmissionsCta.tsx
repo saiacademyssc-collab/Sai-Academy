@@ -106,14 +106,15 @@ export function AdmissionsCta({ info, domains }: AdmissionsCtaProps) {
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3">
               <p className="text-xs font-display font-bold uppercase tracking-[0.16em] text-white/85">
-                Enroll Now &middot; Admissions Open
+                {info.siteContent?.contactEyebrow || 'Enroll Now · Admissions Open'}
               </p>
               <h2 className="font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-[-0.02em]">
-                Visit our Mayiladuthurai campus or send an enquiry.
+                {info.siteContent?.contactHeadline ||
+                  'Visit our Mayiladuthurai campus or send an enquiry.'}
               </h2>
               <p className="text-base text-white/90 leading-relaxed max-w-lg">
-                Get complete syllabus details, current fee discounts, summer offers, and
-                flexible batch timings directly from our faculty desk.
+                {info.siteContent?.contactSubtext ||
+                  'Get complete syllabus details, current fee discounts, summer offers, and flexible batch timings directly from our faculty desk.'}
               </p>
             </div>
 

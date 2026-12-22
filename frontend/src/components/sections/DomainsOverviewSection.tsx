@@ -86,12 +86,8 @@ export function DomainsOverviewSection({
                     </span>
                   </div>
                   {domain.bannerOffer && (
-                    <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-primary text-white font-display font-bold text-[11px]">
-                      {domain.slug === 'fire-safety'
-                        ? '35% Off Diplomas'
-                        : domain.slug === 'languages-aptitude'
-                          ? '50% Off Spoken English'
-                          : 'Summer Offers'}
+                    <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate px-2.5 py-1 rounded bg-primary text-white font-display font-bold text-[11px]">
+                      {domain.bannerOffer}
                     </span>
                   )}
                 </div>

@@ -34,15 +34,14 @@ export function HeroSection({
 
             <div className="space-y-4 animate-fade-up" style={{ animationDelay: '90ms' }}>
               <h1 className="font-display font-extrabold text-charcoal text-[2.25rem] leading-[1.12] sm:text-5xl lg:text-[3.5rem] tracking-[-0.025em]">
-                Empowering minds for{' '}
-                <span className="text-primary">lasting careers.</span>
+                {info.siteContent?.heroTitle || 'Empowering minds for'}{' '}
+                <span className="text-primary">
+                  {info.siteContent?.heroHighlight || 'lasting careers.'}
+                </span>
               </h1>
               <p className="text-base sm:text-lg text-charcoal-soft leading-relaxed max-w-2xl">
-                <strong className="font-semibold text-charcoal">SAI Academy</strong> &mdash;
-                unit of <strong className="font-semibold text-charcoal">Sun Software College</strong> (Est. {info.foundedYear}).
-                Job-oriented Fire &amp; Safety Management, Civil/Mechanical/Electrical CAD,
-                Computer Education, Tally Prime/ERP 9, Animation, Mobile &amp; CCTV Service,
-                Aviation &amp; Logistics, and Spoken English.
+                {info.siteContent?.heroSubtitle ||
+                  `${info.name} — unit of Sun Software College (Est. ${info.foundedYear}). Job-oriented Fire & Safety Management, Engineering CAD, Computer Education, Tally Prime/ERP 9, Animation, Mobile & CCTV Service, Aviation & Logistics, and Spoken English.`}
               </p>
             </div>
 
@@ -97,10 +96,12 @@ export function HeroSection({
               <div className="mt-3.5 px-1.5 flex items-center justify-between gap-4 text-white">
                 <div>
                   <p className="font-display font-bold text-[15px] leading-snug">
-                    35% Off Safety &bull; 50% Off Spoken English
+                    {info.siteContent?.heroOfferTitle ||
+                      '35% Off Safety • 50% Off Spoken English'}
                   </p>
                   <p className="text-xs text-white/90">
-                    Plus free study materials on select courses
+                    {info.siteContent?.heroOfferSubtitle ||
+                      'Plus free study materials on select courses'}
                   </p>
                 </div>
                 <button
