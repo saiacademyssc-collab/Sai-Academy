@@ -53,6 +53,27 @@ export function errorHandler(
     return;
   }
 
+  const errObj = err as { code?: number; name?: string; message?: string };
+  if (errObj?.code === 11000) {
+    res.status(409).json({
+      error: {
+        code: 'DUPLICATE_RECORD',
+        message: 'A record with this unique identifier already exists.',
+      },
+    });
+    return;
+  }
+
+  if (errObj?.name === 'ValidationError' && errObj.message) {
+    res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: errObj.message,
+      },
+    });
+    return;
+  }
+
   const message =
     err instanceof Error ? err.message : 'An unexpected server error occurred.';
   if (message.includes('already exists')) {

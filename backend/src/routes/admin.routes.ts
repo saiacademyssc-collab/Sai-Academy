@@ -23,11 +23,18 @@ import {
   adminUpdateSubdomain,
 } from '../controllers/admin.controller.js';
 import { requireAdmin } from '../middleware/adminAuth.js';
+import { createRateLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many login attempts. Please wait 15 minutes and try again.',
+});
+
 // Public auth endpoints
-router.post('/login', adminLogin);
+router.post('/login', loginLimiter, adminLogin);
 router.post('/logout', adminLogout);
 
 // Protected Admin endpoints

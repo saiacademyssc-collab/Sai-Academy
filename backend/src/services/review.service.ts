@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { env } from '../config/env.js';
 import { SEED_REVIEWS } from '../data/academy.seed.js';
+import { ReviewModel } from '../models/review.model.js';
 import type {
   CreateReviewDto,
   PublicReview,
@@ -11,8 +9,6 @@ import type {
 } from '../types/academy.js';
 import { ValidationError } from './inquiry.service.js';
 import { NotFoundError } from './store.service.js';
-
-const REVIEWS_FILE = path.join(env.dataDir, 'reviews.json');
 
 function formatDisplayDate(date: Date): string {
   return date.toLocaleDateString('en-US', {
@@ -51,7 +47,9 @@ export function validateReviewPayload(payload: unknown): CreateReviewDto {
 
   const digitsOnly = phone.replace(/\D/g, '');
   if (digitsOnly.length < 8 || digitsOnly.length > 15) {
-    errors.push('Phone number must contain between 8 and 15 digits (kept private).');
+    errors.push(
+      'Phone number must contain between 8 and 15 digits (kept private).'
+    );
   }
 
   if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
@@ -69,38 +67,33 @@ export function validateReviewPayload(payload: unknown): CreateReviewDto {
   return { name, phone, rating: ratingNum, comment };
 }
 
-async function readReviewsFile(): Promise<StoredReview[]> {
-  try {
-    const content = await readFile(REVIEWS_FILE, 'utf-8');
-    const parsed = JSON.parse(content);
-    return Array.isArray(parsed) ? (parsed as StoredReview[]) : [];
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-      const seeded = structuredClone(SEED_REVIEWS);
-      await writeReviewsFile(seeded);
-      return seeded;
-    }
-    throw err;
-  }
+export async function seedReviewsIfEmpty(): Promise<void> {
+  const count = await ReviewModel.estimatedDocumentCount();
+  if (count > 0) return;
+
+  await ReviewModel.insertMany(structuredClone(SEED_REVIEWS));
+  console.log('[mongodb] seeded initial student reviews');
 }
 
-async function writeReviewsFile(reviews: StoredReview[]): Promise<void> {
-  await mkdir(env.dataDir, { recursive: true });
-  await writeFile(REVIEWS_FILE, JSON.stringify(reviews, null, 2), 'utf-8');
-}
-
-export async function listReviews(): Promise<ReviewsResponse> {
-  const stored = (await readReviewsFile()).sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt)
-  );
-
-  const totalVotes = stored.length;
+function summarizeRating(reviews: StoredReview[]): {
+  averageRating: number;
+  totalVotes: number;
+} {
+  const totalVotes = reviews.length;
   const averageRating =
     totalVotes === 0
       ? 0
       : Number(
-          (stored.reduce((sum, r) => sum + r.rating, 0) / totalVotes).toFixed(1)
+          (reviews.reduce((sum, r) => sum + r.rating, 0) / totalVotes).toFixed(
+            1
+          )
         );
+  return { averageRating, totalVotes };
+}
+
+export async function listReviews(): Promise<ReviewsResponse> {
+  const stored = await ReviewModel.find().sort({ createdAt: -1 }).lean();
+  const { averageRating, totalVotes } = summarizeRating(stored);
 
   return {
     reviews: stored.map(toPublicReview),
@@ -114,17 +107,22 @@ export async function listReviewsForAdmin(): Promise<{
   averageRating: number;
   totalVotes: number;
 }> {
-  const stored = (await readReviewsFile()).sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt)
-  );
-  const totalVotes = stored.length;
-  const averageRating =
-    totalVotes === 0
-      ? 0
-      : Number(
-          (stored.reduce((sum, r) => sum + r.rating, 0) / totalVotes).toFixed(1)
-        );
-  return { reviews: stored, averageRating, totalVotes };
+  const stored = await ReviewModel.find().sort({ createdAt: -1 }).lean();
+  const { averageRating, totalVotes } = summarizeRating(stored);
+
+  return {
+    reviews: stored.map((r) => ({
+      id: r.id,
+      name: r.name,
+      ...(r.phone ? { phone: r.phone } : {}),
+      rating: r.rating,
+      comment: r.comment,
+      postedOn: r.postedOn,
+      createdAt: r.createdAt,
+    })),
+    averageRating,
+    totalVotes,
+  };
 }
 
 export async function createReview(payload: unknown): Promise<{
@@ -145,11 +143,9 @@ export async function createReview(payload: unknown): Promise<{
     createdAt: now.toISOString(),
   };
 
-  const existing = await readReviewsFile();
-  existing.push(stored);
-  await writeReviewsFile(existing);
-
+  await ReviewModel.create(stored);
   const summary = await listReviews();
+
   return {
     review: toPublicReview(stored),
     averageRating: summary.averageRating,
@@ -158,9 +154,8 @@ export async function createReview(payload: unknown): Promise<{
 }
 
 export async function deleteReview(id: string): Promise<void> {
-  const existing = await readReviewsFile();
-  const idx = existing.findIndex((r) => r.id === id);
-  if (idx === -1) throw new NotFoundError(`Review "${id}" not found.`);
-  existing.splice(idx, 1);
-  await writeReviewsFile(existing);
+  const result = await ReviewModel.deleteOne({ id });
+  if (result.deletedCount === 0) {
+    throw new NotFoundError(`Review "${id}" not found.`);
+  }
 }

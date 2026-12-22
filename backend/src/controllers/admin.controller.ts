@@ -32,27 +32,43 @@ function param(value: string | string[] | undefined): string {
   return Array.isArray(value) ? value[0] ?? '' : value ?? '';
 }
 
-export function adminLogin(req: Request, res: Response): void {
-  const { username = '', password = '' } = req.body ?? {};
-  const session = authenticateAdmin(String(username), String(password));
-  if (!session) {
-    res.status(401).json({
-      error: {
-        code: 'INVALID_CREDENTIALS',
-        message: 'Invalid username or password.',
-      },
-    });
-    return;
+export async function adminLogin(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { username = '', password = '' } = req.body ?? {};
+    const session = await authenticateAdmin(String(username), String(password));
+    if (!session) {
+      res.status(401).json({
+        error: {
+          code: 'INVALID_CREDENTIALS',
+          message: 'Invalid username or password.',
+        },
+      });
+      return;
+    }
+    res.json(session);
+  } catch (err) {
+    next(err);
   }
-  res.json(session);
 }
 
-export function adminLogout(req: Request, res: Response): void {
-  const header = req.headers.authorization;
-  if (header?.startsWith('Bearer ')) {
-    revokeSession(header.slice('Bearer '.length).trim());
+export async function adminLogout(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const header = req.headers.authorization;
+    if (header?.startsWith('Bearer ')) {
+      await revokeSession(header.slice('Bearer '.length).trim());
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
   }
-  res.json({ ok: true });
 }
 
 export async function adminOverview(

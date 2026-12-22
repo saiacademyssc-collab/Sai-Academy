@@ -1,12 +1,10 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env.js';
+import { AdminSessionModel } from '../models/session.model.js';
 
-interface SessionEntry {
-  username: string;
-  expiresAt: number;
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }
-
-const sessions = new Map<string, SessionEntry>();
 
 function safeCompare(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
@@ -15,36 +13,49 @@ function safeCompare(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
-export function authenticateAdmin(
+export async function authenticateAdmin(
   username: string,
   password: string
-): { token: string; username: string; expiresAt: string } | null {
+): Promise<{ token: string; username: string; expiresAt: string } | null> {
   const userOk = safeCompare(username, env.adminUsername);
   const passOk = safeCompare(password, env.adminPassword);
 
   if (!userOk || !passOk) return null;
 
   const token = randomBytes(32).toString('hex');
-  const expiresAt = Date.now() + env.adminSessionTtlMs;
-  sessions.set(token, { username: env.adminUsername, expiresAt });
+  const expiresAt = new Date(Date.now() + env.adminSessionTtlMs);
+
+  await AdminSessionModel.create({
+    tokenHash: hashToken(token),
+    username: env.adminUsername,
+    expiresAt,
+  });
 
   return {
     token,
     username: env.adminUsername,
-    expiresAt: new Date(expiresAt).toISOString(),
+    expiresAt: expiresAt.toISOString(),
   };
 }
 
-export function verifySession(token: string): SessionEntry | null {
-  const entry = sessions.get(token);
+export async function verifySession(
+  token: string
+): Promise<{ username: string; expiresAt: Date } | null> {
+  const tokenHash = hashToken(token);
+  const entry = await AdminSessionModel.findOne({ tokenHash }).lean();
   if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
-    sessions.delete(token);
+
+  if (Date.now() > new Date(entry.expiresAt).getTime()) {
+    await AdminSessionModel.deleteOne({ tokenHash });
     return null;
   }
-  return entry;
+
+  return {
+    username: entry.username,
+    expiresAt: new Date(entry.expiresAt),
+  };
 }
 
-export function revokeSession(token: string): void {
-  sessions.delete(token);
+export async function revokeSession(token: string): Promise<void> {
+  await AdminSessionModel.deleteOne({ tokenHash: hashToken(token) });
 }

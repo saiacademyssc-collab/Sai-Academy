@@ -1,7 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { env } from '../config/env.js';
+import { InquiryModel } from '../models/inquiry.model.js';
 import type {
   CreateInquiryDto,
   InquiryRecord,
@@ -10,7 +8,6 @@ import type {
 import { buildInquiryWhatsAppUrl } from '../utils/whatsapp.js';
 import { NotFoundError } from './store.service.js';
 
-const INQUIRIES_FILE = path.join(env.dataDir, 'inquiries.json');
 const VALID_STATUSES: InquiryStatus[] = ['new', 'contacted', 'enrolled'];
 
 export class ValidationError extends Error {
@@ -65,31 +62,22 @@ export function validateInquiryPayload(payload: unknown): CreateInquiryDto {
   };
 }
 
-async function readInquiriesFile(): Promise<InquiryRecord[]> {
-  try {
-    const content = await readFile(INQUIRIES_FILE, 'utf-8');
-    const parsed = JSON.parse(content);
-    if (!Array.isArray(parsed)) return [];
-    return (parsed as InquiryRecord[]).map((item) => ({
-      ...item,
-      status: VALID_STATUSES.includes(item.status) ? item.status : 'new',
-    }));
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-      return [];
-    }
-    throw err;
-  }
-}
-
-async function writeInquiriesFile(records: InquiryRecord[]): Promise<void> {
-  await mkdir(env.dataDir, { recursive: true });
-  await writeFile(INQUIRIES_FILE, JSON.stringify(records, null, 2), 'utf-8');
+function toInquiryRecord(doc: InquiryRecord): InquiryRecord {
+  return {
+    id: doc.id,
+    name: doc.name,
+    phone: doc.phone,
+    course: doc.course,
+    ...(doc.note ? { note: doc.note } : {}),
+    status: VALID_STATUSES.includes(doc.status) ? doc.status : 'new',
+    createdAt: doc.createdAt,
+    source: doc.source || 'website',
+  };
 }
 
 export async function listInquiries(): Promise<InquiryRecord[]> {
-  const records = await readInquiriesFile();
-  return records.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const docs = await InquiryModel.find().sort({ createdAt: -1 }).lean();
+  return docs.map(toInquiryRecord);
 }
 
 export async function createInquiry(
@@ -108,9 +96,7 @@ export async function createInquiry(
     source: 'website',
   };
 
-  const existing = await readInquiriesFile();
-  existing.push(inquiry);
-  await writeInquiriesFile(existing);
+  await InquiryModel.create(inquiry);
 
   const whatsappUrl = buildInquiryWhatsAppUrl({
     name: inquiry.name,
@@ -131,18 +117,19 @@ export async function updateInquiryStatus(
       `Status must be one of: ${VALID_STATUSES.join(', ')}.`,
     ]);
   }
-  const records = await readInquiriesFile();
-  const target = records.find((r) => r.id === id);
-  if (!target) throw new NotFoundError(`Inquiry "${id}" not found.`);
-  target.status = status as InquiryStatus;
-  await writeInquiriesFile(records);
-  return target;
+  const updated = await InquiryModel.findOneAndUpdate(
+    { id },
+    { $set: { status: status as InquiryStatus } },
+    { new: true }
+  ).lean();
+
+  if (!updated) throw new NotFoundError(`Inquiry "${id}" not found.`);
+  return toInquiryRecord(updated);
 }
 
 export async function deleteInquiry(id: string): Promise<void> {
-  const records = await readInquiriesFile();
-  const idx = records.findIndex((r) => r.id === id);
-  if (idx === -1) throw new NotFoundError(`Inquiry "${id}" not found.`);
-  records.splice(idx, 1);
-  await writeInquiriesFile(records);
+  const result = await InquiryModel.deleteOne({ id });
+  if (result.deletedCount === 0) {
+    throw new NotFoundError(`Inquiry "${id}" not found.`);
+  }
 }

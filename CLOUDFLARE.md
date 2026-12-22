@@ -1,61 +1,62 @@
-# Cloudflare Deployment Guide — SAI Academy
+# Production Deployment Guide — Cloudflare + Render + MongoDB Atlas
 
-## 1. Frontend Deployment on Cloudflare Pages
+## 1. Database — MongoDB Atlas
 
-In your **Cloudflare Pages** project settings:
-
-| Setting | Value |
-| --- | --- |
-| **Root directory** | `frontend` |
-| **Framework preset** | `Vite` |
-| **Build command** | `npm run build` |
-| **Build output directory** | `dist` |
-| **Node.js version** | `20` or higher (`NODE_VERSION=20`) |
-
-Included automatically in `frontend/public/`:
-- `_headers` — Security headers + 1-year immutable caching for `/assets/*` and clean revalidation for `index.html`.
-- `_redirects` — SPA fallback (`/* /index.html 200`).
-- `favicon.png` & `sai-logo.png` — Official SAI Academy branding.
-
-Included at repository root:
-- `wrangler.toml` — Points Cloudflare Pages directly to `frontend/dist`.
-
-### Environment Variable (When Connecting Backend API)
-
-In **Cloudflare Pages → Settings → Environment variables**:
-
-```env
-VITE_API_BASE_URL=https://<your-backend-host>/api/v1
-```
-
-> **Note:** Until `VITE_API_BASE_URL` is set, the frontend runs cleanly on Cloudflare Pages using its bundled catalog data with **zero failed API requests**, and all course **Enquire** buttons redirect straight to WhatsApp (`+91 94431 87730`).
+1. Create a free/production cluster on **MongoDB Atlas**.
+2. Create a database user with read/write access and allow network access (for Render, allow `0.0.0.0/0` or Render's outbound IPs).
+3. Copy your connection string (example):
+   ```env
+   MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/sai_academy?retryWrites=true&w=majority
+   ```
+   *(Collections `academy_store` and `reviews` are automatically seeded on the first startup if empty!)*
 
 ---
 
-## 2. Backend API & Admin Dashboard Hosting
+## 2. Backend API & Admin Portal — Render
 
-Because `backend/` runs **Express 5** with persistent local JSON files (`backend/data/*.json`) and serves the **Admin Portal** at `/admin`, deploy `backend/` to a Node.js host with a persistent disk (e.g., **Render**, **Railway**, or **Fly.io**):
+Included at repo root: `render.yaml` Blueprint. Or configure manually in Render:
 
 | Setting | Value |
 | --- | --- |
-| **Root directory** | `backend` |
-| **Build command** | `npm run build` |
-| **Start command** | `npm run start` |
+| **Root Directory** | `backend` |
+| **Build Command** | `npm install --include=dev && npm run build` |
+| **Start Command** | `npm start` |
+| **Health Check Path** | `/api/v1/health` |
 
-Set these environment variables on your backend host:
+Environment variables to set in **Render → Environment**:
 
 ```env
 NODE_ENV=production
 PORT=5000
-CORS_ORIGIN=https://<your-custom-domain>
-ALLOW_PAGES_DEV=true
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/sai_academy?retryWrites=true&w=majority
+CORS_ORIGIN=https://<your-cloudflare-or-custom-domain>
+ALLOW_CLOUDFLARE_ORIGINS=true
 WHATSAPP_NUMBER=919443187730
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=<strong-unique-password>
-DATA_DIR=./data
+ADMIN_SESSION_HOURS=24
 ```
 
-Once deployed:
-- **Public API:** `https://<your-backend-host>/api/v1/health`
-- **Admin Dashboard:** `https://<your-backend-host>/admin` (or root `/`, which redirects to `/admin`)
-- Copy `https://<your-backend-host>/api/v1` into Cloudflare Pages as `VITE_API_BASE_URL` and trigger a redeploy of `frontend/`.
+> **Admin Portal URL:** `https://<your-render-url>/admin` (plain `/` also redirects to `/admin`).
+
+---
+
+## 3. Frontend — Cloudflare Workers Static Assets
+
+Included at repo root: `wrangler.toml` (`[assets]` pointing to `./frontend/dist`).
+
+| Setting | Value |
+| --- | --- |
+| **Build command** | `npm --prefix frontend ci && npm --prefix frontend run build` |
+| **Root directory** | `/` |
+| **Deploy command** | `npx wrangler deploy` |
+| **Enable Preview builds** | On |
+| **Protect with Cloudflare Access** | Off |
+
+Build environment variable on Cloudflare:
+
+```env
+VITE_API_BASE_URL=https://<your-render-url>/api/v1
+```
+
+Once deployed, add your live frontend URL to `CORS_ORIGIN` on Render (and redeploy if you set `ALLOW_CLOUDFLARE_ORIGINS=false` for strict single-domain CORS).

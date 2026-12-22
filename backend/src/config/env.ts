@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,7 @@ function parseOrigins(raw?: string): string[] {
   }
   return raw
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean);
 }
 
@@ -29,16 +30,22 @@ const parsedSessionHours = Number.parseInt(
 export const env = {
   port: Number.isNaN(parsedPort) ? 5000 : parsedPort,
   nodeEnv: process.env.NODE_ENV ?? 'development',
+  isProduction: (process.env.NODE_ENV ?? 'development') === 'production',
+  mongodbUri: (process.env.MONGODB_URI ?? '').trim(),
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
-  allowPagesDev:
-    (process.env.ALLOW_PAGES_DEV ?? 'true').toLowerCase() === 'true',
-  whatsappNumber: process.env.WHATSAPP_NUMBER ?? '919443187730',
+  allowCloudflareOrigins:
+    (
+      process.env.ALLOW_CLOUDFLARE_ORIGINS ??
+      process.env.ALLOW_PAGES_DEV ??
+      'true'
+    ).toLowerCase() === 'true',
+  whatsappNumber: (process.env.WHATSAPP_NUMBER ?? '919443187730').replace(
+    /\D/g,
+    ''
+  ),
   backendRoot,
   adminDir: path.join(backendRoot, 'admin'),
-  dataDir: process.env.DATA_DIR
-    ? path.resolve(backendRoot, process.env.DATA_DIR)
-    : path.join(backendRoot, 'data'),
-  adminUsername: process.env.ADMIN_USERNAME ?? 'admin',
+  adminUsername: (process.env.ADMIN_USERNAME ?? 'admin').trim(),
   adminPassword: process.env.ADMIN_PASSWORD ?? 'saiacademy2001',
   adminSessionTtlMs:
     (Number.isNaN(parsedSessionHours) ? 24 : parsedSessionHours) *

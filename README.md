@@ -1,89 +1,91 @@
-# SAI Academy — Full-Stack Architecture
+# SAI Academy — Production Full-Stack Architecture
 
-Website, domain-organized course catalog, reviews system, and admissions inquiry API for **SAI Academy (Unit of Sun Software College, Since 2001)**, promoted by **R. Satheesh Babu** in Mayiladuthurai, Tamil Nadu.
+Production website, domain-organized course catalog, student reviews system, admissions inquiry tracker, and **Admin Management Portal** backed by **MongoDB** for **SAI Academy (Unit of Sun Software College, Since 2001)** in Mayiladuthurai, Tamil Nadu.
 
 ## Architecture Overview
 
 ```text
 d:\Sai-Academy\
-├── frontend/                     # React 19 + TypeScript + Vite + Tailwind CSS v4
-│   ├── public/                   # Static assets (favicon.svg)
+├── frontend/                     # React 19 + TypeScript + Vite + Tailwind CSS v4 (Cloudflare Workers / Pages)
+│   ├── public/                   # favicon.png, sai-logo.png, _headers, _redirects
 │   ├── src/
-│   │   ├── app/                  # Root shell with hash routing (App.tsx)
-│   │   ├── assets/               # Authentic bundled photographs
+│   │   ├── app/                  # Root shell with hash routing & entrance Enquiry popup
+│   │   ├── assets/               # Authentic bundled photographs & official cropped logo
 │   │   ├── components/
-│   │   │   ├── common/           # Logo, WhatsAppIcon
+│   │   │   ├── common/           # Logo, WhatsAppIcon, Reveal, EnquiryModal, CourseSelector
 │   │   │   ├── layout/           # Navbar, Footer, MobileStickyBar
 │   │   │   └── sections/         # Hero, Divisions, About, DomainsOverview, OrangeStatement, Gallery, ScheduleAndReviews, AdmissionsCta
-│   │   ├── pages/                # Dedicated CoursesPage.tsx (Domain -> Sub-domain -> Programs)
+│   │   ├── pages/                # Dedicated CoursesPage.tsx (Domain -> Sub-domain -> Programs + autocomplete)
 │   │   ├── data/                 # Resilient offline fallback catalog
 │   │   ├── hooks/                # useAcademyData.ts, useHashRoute.ts
 │   │   ├── services/             # Typed REST API client (api.ts)
 │   │   ├── types/                # Frontend domain interfaces
-│   │   └── utils/                # whatsapp.ts, schedule.ts (IST open status), media.ts
-│   ├── index.html                # SEO metadata & JSON-LD schema
-│   ├── package.json
-│   └── vite.config.ts            # Dev proxy /api -> http://127.0.0.1:5000
+│   │   └── utils/                # whatsapp.ts, schedule.ts, media.ts
+│   ├── .env                      # Frontend environment configuration (ignored by git)
+│   ├── index.html                # SEO metadata, official favicon & JSON-LD schema
+│   └── vite.config.ts            # Dev proxy /api & /admin -> http://127.0.0.1:5000
 │
-├── backend/                      # Node.js + Express 5 + TypeScript REST API + Admin Portal
+├── backend/                      # Node.js + Express 5 + TypeScript + MongoDB (Mongoose)
 │   ├── admin/                    # Self-contained Admin Management Portal (served at /admin)
-│   │   ├── index.html            # Login & dashboard UI shell
-│   │   ├── admin.css             # Matching brand styles (White / Orange / Charcoal)
+│   │   ├── index.html            # Login & responsive dashboard UI
+│   │   ├── admin.css             # Matching White / Orange / Charcoal theme
 │   │   └── admin.js              # Full CRUD client (Domains, Sub-domains, Courses, Enquiries, Reviews, Info)
-│   ├── data/                     # Runtime JSON storage (store.json, inquiries.json, reviews.json)
 │   ├── src/
-│   │   ├── config/               # Environment config + Admin credentials (env.ts)
+│   │   ├── config/               # env.ts (dotenv), db.ts (Mongoose connect/disconnect)
+│   │   ├── models/               # academy.model, inquiry.model, review.model, session.model (TTL)
 │   │   ├── controllers/          # Public & Admin HTTP handlers
-│   │   ├── data/                 # Initial seed data (academy.seed.ts)
-│   │   ├── middleware/           # adminAuth.ts, requestLogger, errorHandler
+│   │   ├── data/                 # Initial seed data (auto-seeded to MongoDB when empty)
+│   │   ├── middleware/           # adminAuth, rateLimiter, requestLogger, errorHandler
 │   │   ├── routes/               # Express routes (/api/v1/* and /api/v1/admin/*)
-│   │   ├── services/             # store.service.ts, auth.service.ts, catalog, review, inquiry
+│   │   ├── services/             # store, auth, catalog, review, inquiry (all MongoDB-backed)
 │   │   ├── types/                # Shared DTOs & interfaces
 │   │   ├── utils/                # Server-side WhatsApp URL builder
-│   │   ├── app.ts                # Express app factory (serves /admin & /api/v1)
-│   │   └── server.ts             # Server bootstrap & graceful shutdown
-│   ├── .env.example
+│   │   ├── app.ts                # Express app factory (CORS, security headers, trust proxy)
+│   │   └── server.ts             # MongoDB bootstrap, seeding & graceful shutdown
+│   ├── .env                      # Backend environment configuration (ignored by git)
 │   ├── package.json
 │   └── tsconfig.json
 │
+├── wrangler.toml                 # Cloudflare Workers Static Assets config (frontend/dist)
+├── render.yaml                   # Render blueprint for backend API + Admin Portal
+├── CLOUDFLARE.md                 # Production deployment guide
 ├── package.json                  # Root workspace scripts
 └── README.md
 ```
 
-## REST API Endpoints
+## MongoDB Collections (Auto-Seeded on First Startup)
 
-Base URL: `http://127.0.0.1:5000/api/v1`
+| Collection | Purpose |
+| --- | --- |
+| `academy_store` | Single source-of-truth document storing Academy Info, Offers, Schedule, Divisions, and all Domains → Sub-domains → Courses/Services |
+| `inquiries` | Submitted student enquiries with status (`new`, `contacted`, `enrolled`) |
+| `reviews` | Student reviews (reviewer phone stored privately, hidden from public `GET /api/v1/reviews`) |
+| `admin_sessions` | SHA-256 hashed Admin session tokens with automatic MongoDB TTL expiration |
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/v1/health` | Service health check & uptime |
-| `GET` | `/api/v1/academy` | Brand info, About (English & Tamil), founder, offers, divisions, and weekly schedule |
-| `GET` | `/api/v1/domains` (or `/courses`) | Hierarchical Domains → Sub-domains → Courses (`?domain=...&subdomain=...&q=...`) |
-| `GET` | `/api/v1/services` | Creative Graphics Design studio services |
-| `GET` | `/api/v1/reviews` | Public student reviews, average rating & total vote count (phones hidden) |
-| `POST` | `/api/v1/reviews` | Validates & saves a new student review (phone stored privately) |
-| `GET` | `/api/v1/inquiries` | Lists stored admission inquiries |
-| `POST` | `/api/v1/inquiries` | Validates & stores a new inquiry, returning `{ inquiry, whatsappUrl }` |
+## Environment Configuration
 
-## Pages & Navigation
+Configure `backend/.env` before starting:
 
-- **Home (`#/`)**: Hero, 4 Institutional Wings, About Us (Since 2001, bilingual Tamil/English), 9 Course Domains overview, Exclusive Offers band, Campus Gallery (lightbox), Opening Hours (live IST status) + Student Reviews (with Leave a Review form), and Admissions Inquiry Form.
-- **Courses (`#/courses` & `#/courses?domain=<slug>`)**: Dedicated, separate Courses Page organized across **9 Domains**, **16 Sub-domains**, and **63 Programs** with sticky horizontal domain tabs, sub-domain filters, live search, and direct WhatsApp inquiry buttons on every course and design service.
+```env
+NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/sai_academy
+CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
+ALLOW_CLOUDFLARE_ORIGINS=true
+WHATSAPP_NUMBER=919443187730
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=<strong-unique-password>
+ADMIN_SESSION_HOURS=24
+```
 
-## Admin Management Portal
+*(Never commit `.env` files with production secrets — they are ignored by `.gitignore`.)*
 
-Served directly from `backend/admin/` when the backend is running:
-
-- **URL:** `http://127.0.0.1:5000/admin`
-- **Default dev credentials** (configure via `backend/.env` before deploying):
-  - Username: `admin`
-  - Password: `saiacademy2001`
-- **Capabilities:** Full CRUD over **Domains, Sub-domains, Courses, and Design Studio Services**, **Academy Info / Offers / Weekly Opening Hours**, **Enquiries status tracking** (`new` / `contacted` / `enrolled`) with 1-click WhatsApp follow-up, and **Reviews moderation** (including private reviewer phone numbers visible only to signed-in admins).
-
-## Quick Start
+## Local Run
 
 ```bash
-npm run build            # Build backend & frontend
-npm run start:backend    # Start API at http://127.0.0.1:5000
-npm run dev:frontend     # Start frontend at http://localhost:5173
+npm run build            # Compile backend & build frontend
+npm run start:backend    # Starts MongoDB-backed API + Admin Portal at http://127.0.0.1:5000/admin
+npm run dev:frontend     # Starts frontend at http://localhost:5173
 ```
+
+See [CLOUDFLARE.md](file:///d:/Sai-Academy/CLOUDFLARE.md) for live **Cloudflare + Render + MongoDB Atlas** deployment steps.

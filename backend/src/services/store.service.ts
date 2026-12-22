@@ -1,12 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { env } from '../config/env.js';
 import {
   ACADEMY_INFO,
   COURSE_DOMAINS,
   DIVISIONS,
 } from '../data/academy.seed.js';
+import { AcademyStoreModel } from '../models/academy.model.js';
 import type {
   AcademyInfo,
   CourseDomain,
@@ -16,61 +14,74 @@ import type {
   SubDomain,
 } from '../types/academy.js';
 
-const STORE_FILE = path.join(env.dataDir, 'store.json');
-
-function cloneSeed(): StoreData {
-  return structuredClone({
-    info: ACADEMY_INFO,
-    divisions: DIVISIONS,
-    domains: COURSE_DOMAINS,
-    updatedAt: new Date().toISOString(),
-  });
-}
-
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || `item-${randomUUID().slice(0, 6)}`;
-}
-
-let cachedStore: StoreData | null = null;
-
-export async function getStore(): Promise<StoreData> {
-  if (cachedStore) return cachedStore;
-
-  try {
-    const raw = await readFile(STORE_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as StoreData;
-    if (parsed && parsed.info && Array.isArray(parsed.domains)) {
-      cachedStore = parsed;
-      return cachedStore;
-    }
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-      throw err;
-    }
-  }
-
-  const seeded = cloneSeed();
-  await saveStore(seeded);
-  return seeded;
-}
-
-export async function saveStore(data: StoreData): Promise<StoreData> {
-  data.updatedAt = new Date().toISOString();
-  await mkdir(env.dataDir, { recursive: true });
-  await writeFile(STORE_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  cachedStore = data;
-  return cachedStore;
-}
+const STORE_KEY = 'primary';
 
 export class NotFoundError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'NotFoundError';
   }
+}
+
+function slugify(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || `item-${randomUUID().slice(0, 6)}`
+  );
+}
+
+export async function seedStoreIfEmpty(): Promise<void> {
+  const exists = await AcademyStoreModel.exists({ key: STORE_KEY });
+  if (exists) return;
+
+  await AcademyStoreModel.create({
+    key: STORE_KEY,
+    info: structuredClone(ACADEMY_INFO),
+    divisions: structuredClone(DIVISIONS),
+    domains: structuredClone(COURSE_DOMAINS),
+    updatedAt: new Date(),
+  });
+  console.log('[mongodb] seeded initial academy_store document');
+}
+
+export async function getStore(): Promise<StoreData> {
+  let doc = await AcademyStoreModel.findOne({ key: STORE_KEY }).lean();
+  if (!doc) {
+    await seedStoreIfEmpty();
+    doc = await AcademyStoreModel.findOne({ key: STORE_KEY }).lean();
+  }
+  if (!doc) {
+    throw new Error('Failed to load academy store from MongoDB.');
+  }
+  return {
+    info: doc.info,
+    divisions: doc.divisions,
+    domains: doc.domains,
+    updatedAt: new Date(doc.updatedAt).toISOString(),
+  };
+}
+
+export async function saveStore(data: StoreData): Promise<StoreData> {
+  const updatedAt = new Date();
+  await AcademyStoreModel.findOneAndUpdate(
+    { key: STORE_KEY },
+    {
+      $set: {
+        info: data.info,
+        divisions: data.divisions,
+        domains: data.domains,
+        updatedAt,
+      },
+    },
+    { upsert: true, new: true }
+  );
+  return {
+    ...data,
+    updatedAt: updatedAt.toISOString(),
+  };
 }
 
 export async function updateAcademyInfo(
@@ -80,7 +91,9 @@ export async function updateAcademyInfo(
   store.info = {
     ...store.info,
     ...patch,
-    about: patch.about ? { ...store.info.about, ...patch.about } : store.info.about,
+    about: patch.about
+      ? { ...store.info.about, ...patch.about }
+      : store.info.about,
   };
   await saveStore(store);
   return store.info;
@@ -126,13 +139,17 @@ export async function updateDomain(
   patch: Partial<Omit<CourseDomain, 'id' | 'subdomains'>>
 ): Promise<CourseDomain> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
 
   Object.assign(domain, {
     ...patch,
     bannerOffer:
-      patch.bannerOffer === '' ? undefined : patch.bannerOffer ?? domain.bannerOffer,
+      patch.bannerOffer === ''
+        ? undefined
+        : patch.bannerOffer ?? domain.bannerOffer,
   });
   await saveStore(store);
   return domain;
@@ -140,7 +157,9 @@ export async function updateDomain(
 
 export async function deleteDomain(domainId: string): Promise<void> {
   const store = await getStore();
-  const idx = store.domains.findIndex((d) => d.id === domainId || d.slug === domainId);
+  const idx = store.domains.findIndex(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (idx === -1) throw new NotFoundError(`Domain "${domainId}" not found.`);
   store.domains.splice(idx, 1);
   await saveStore(store);
@@ -151,7 +170,9 @@ export async function createSubdomain(
   input: { name: string; description?: string }
 ): Promise<SubDomain> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
 
   const id = `${slugify(input.name)}-${randomUUID().slice(0, 4)}`;
@@ -172,7 +193,9 @@ export async function updateSubdomain(
   patch: { name?: string; description?: string }
 ): Promise<SubDomain> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
   const sub = domain.subdomains.find((s) => s.id === subdomainId);
   if (!sub) throw new NotFoundError(`Sub-domain "${subdomainId}" not found.`);
@@ -188,10 +211,13 @@ export async function deleteSubdomain(
   subdomainId: string
 ): Promise<void> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
   const idx = domain.subdomains.findIndex((s) => s.id === subdomainId);
-  if (idx === -1) throw new NotFoundError(`Sub-domain "${subdomainId}" not found.`);
+  if (idx === -1)
+    throw new NotFoundError(`Sub-domain "${subdomainId}" not found.`);
   domain.subdomains.splice(idx, 1);
   await saveStore(store);
 }
@@ -202,7 +228,9 @@ export async function createCourse(
   input: Omit<CourseItem, 'id'>
 ): Promise<CourseItem> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
   const sub = domain.subdomains.find((s) => s.id === subdomainId);
   if (!sub) throw new NotFoundError(`Sub-domain "${subdomainId}" not found.`);
@@ -228,7 +256,9 @@ export async function updateCourse(
   patch: Partial<Omit<CourseItem, 'id'>>
 ): Promise<CourseItem> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
   const sub = domain.subdomains.find((s) => s.id === subdomainId);
   if (!sub) throw new NotFoundError(`Sub-domain "${subdomainId}" not found.`);
@@ -264,7 +294,9 @@ export async function deleteCourse(
   courseId: string
 ): Promise<void> {
   const store = await getStore();
-  const domain = store.domains.find((d) => d.id === domainId || d.slug === domainId);
+  const domain = store.domains.find(
+    (d) => d.id === domainId || d.slug === domainId
+  );
   if (!domain) throw new NotFoundError(`Domain "${domainId}" not found.`);
   const sub = domain.subdomains.find((s) => s.id === subdomainId);
   if (!sub) throw new NotFoundError(`Sub-domain "${subdomainId}" not found.`);

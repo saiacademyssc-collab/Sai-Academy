@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: sai-academy-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ALLOW_CLOUDFLARE_ORIGINS
+        value: true
+      - key: WHATSAPP_NUMBER
+        value: 919443187730
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SESSION_HOURS
+        value: 24

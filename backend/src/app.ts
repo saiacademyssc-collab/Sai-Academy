@@ -30,12 +30,13 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        if (env.allowPagesDev) {
+        if (env.allowCloudflareOrigins) {
           try {
             const parsed = new URL(origin);
             if (
               parsed.protocol === 'https:' &&
-              parsed.hostname.endsWith('.pages.dev')
+              (parsed.hostname.endsWith('.pages.dev') ||
+                parsed.hostname.endsWith('.workers.dev'))
             ) {
               callback(null, true);
               return;

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { isDatabaseConnected } from '../config/db.js';
 import academyRoutes from './academy.routes.js';
 import adminRoutes from './admin.routes.js';
 import coursesRoutes from './courses.routes.js';
@@ -9,9 +10,11 @@ import servicesRoutes from './services.routes.js';
 const router = Router();
 
 router.get('/health', (_req, res) => {
-  res.json({
-    status: 'ok',
+  const dbConnected = isDatabaseConnected();
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'ok' : 'degraded',
     service: 'sai-academy-backend',
+    database: dbConnected ? 'connected' : 'disconnected',
     uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });
