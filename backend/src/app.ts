@@ -9,6 +9,8 @@ import apiRoutes from './routes/index.js';
 export function createApp() {
   const app = express();
 
+  // Respect Cloudflare / cloud reverse-proxy forwarding headers
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -20,9 +22,27 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || env.corsOrigins.includes(origin)) {
+        if (!origin) {
           callback(null, true);
           return;
+        }
+        if (env.corsOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        if (env.allowPagesDev) {
+          try {
+            const parsed = new URL(origin);
+            if (
+              parsed.protocol === 'https:' &&
+              parsed.hostname.endsWith('.pages.dev')
+            ) {
+              callback(null, true);
+              return;
+            }
+          } catch {
+            // Invalid origin URL; fall through to deny
+          }
         }
         callback(null, false);
       },

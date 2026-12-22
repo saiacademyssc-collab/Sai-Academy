@@ -30,6 +30,8 @@ export const env = {
   port: Number.isNaN(parsedPort) ? 5000 : parsedPort,
   nodeEnv: process.env.NODE_ENV ?? 'development',
   corsOrigins: parseOrigins(process.env.CORS_ORIGIN),
+  allowPagesDev:
+    (process.env.ALLOW_PAGES_DEV ?? 'true').toLowerCase() === 'true',
   whatsappNumber: process.env.WHATSAPP_NUMBER ?? '919443187730',
   backendRoot,
   adminDir: path.join(backendRoot, 'admin'),

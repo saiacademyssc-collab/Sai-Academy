@@ -5,7 +5,7 @@ import {
   DIVISIONS,
   SEED_REVIEWS,
 } from '../data/fallbackData';
-import { academyApi } from '../services/api';
+import { academyApi, HAS_REMOTE_API } from '../services/api';
 import type {
   AcademyInfo,
   CourseDomain,
@@ -35,6 +35,10 @@ export function useAcademyData(): AcademyState {
   const [apiConnected, setApiConnected] = useState(false);
 
   useEffect(() => {
+    if (!HAS_REMOTE_API) {
+      return;
+    }
+
     let active = true;
 
     async function hydrateFromApi() {
