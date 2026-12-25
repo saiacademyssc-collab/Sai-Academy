@@ -131,7 +131,7 @@ export function EnquiryModal({
         {/* Clean orange header */}
         <div className="bg-primary text-white px-6 py-4 rounded-t-xl flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 shrink-0 rounded-lg bg-white p-0.5 shadow-sm flex items-center justify-center overflow-hidden">
+            <div className="w-14 h-14 shrink-0 rounded-lg bg-white p-1 shadow-sm flex items-center justify-center overflow-hidden">
               <img
                 src={saiLogoMark}
                 alt="SAI Academy logo"
@@ -139,8 +139,8 @@ export function EnquiryModal({
               />
             </div>
             <div>
-              <p className="text-[11px] font-display font-bold uppercase tracking-[0.14em] text-white/85">
-                {info.name} &middot; Since {info.foundedYear}
+              <p className="text-[11px] font-display font-bold uppercase tracking-[0.12em] text-white/90">
+                {info.name} &middot; Sun Software College &middot; Since {info.foundedYear}
               </p>
               <h2
                 id="enquiry-modal-title"

@@ -89,7 +89,7 @@ export function Navbar({
           scrolled ? 'border-b border-line shadow-sm' : 'border-b border-line'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[84px] flex items-center justify-between gap-6">
           <div onClick={() => onNavigateHome()} className="cursor-pointer">
             <Logo />
           </div>
@@ -151,7 +151,7 @@ export function Navbar({
             className="fixed top-0 right-0 bottom-0 w-full max-w-xs bg-white shadow-xl flex flex-col"
             aria-label="Mobile navigation"
           >
-            <div className="flex items-center justify-between px-5 h-[72px] border-b border-line">
+            <div className="flex items-center justify-between px-5 h-[84px] border-b border-line">
               <Logo compact />
               <button
                 type="button"

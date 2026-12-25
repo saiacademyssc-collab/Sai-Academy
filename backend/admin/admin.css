@@ -40,12 +40,12 @@ h1, h2, h3, button {
 }
 
 .brand-mark-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
+  width: 56px;
+  height: 56px;
+  border-radius: 9px;
   background: var(--white);
   border: 1px solid var(--line);
-  padding: 2px;
+  padding: 3px;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -7,7 +7,7 @@ import type {
 
 export const ACADEMY_INFO: AcademyInfo = {
   name: 'SAI ACADEMY',
-  tagline: 'LEARN • GROW • ACHIEVE',
+  tagline: 'Sun Software College • Since 2001',
   pillars: ['Knowledge', 'Innovation', 'Focus', 'Success'],
   tamilSubtitle: 'பயிற்சி மையம்',
   certification: 'ISO 9001:2015 Certified Institution',
@@ -73,7 +73,7 @@ export const ACADEMY_INFO: AcademyInfo = {
     englishHighlights: [
       'Experienced and qualified faculty dedicated to practical, hands-on coaching',
       'Established track record serving Mayiladuthurai students since 2001',
-      'Wide pathway from foundational skills to diplomas, bachelor’s, and master’s programs',
+      'Wide pathway from foundational skills to career diplomas and PG diplomas',
       'Flexible weekday and Saturday batches from 9:00 AM to 9:00 PM',
     ],
     tamilSummary:
@@ -97,7 +97,7 @@ export const DIVISIONS: Division[] = [
     name: 'SAI Fire & Safety Academy',
     subtitle: 'பயிற்சி மையம் · Safety & Management',
     description:
-      'Diplomas, Bachelor’s & Master’s programs in Applied Fire & Safety Management, plus Aviation, Logistics & Shipping.',
+      'Diplomas & PG diplomas in Fire & Industrial Safety, plus Hotel Management, Business Administration, Aviation & Logistics.',
   },
   {
     number: '02',
@@ -132,7 +132,7 @@ export const COURSE_DOMAINS: CourseDomain[] = [
     wing: 'SAI Fire & Safety Academy',
     tagline: 'Learn Today. Protect Tomorrow.',
     description:
-      'Practical fire prevention drills, industrial hazard control, environmental compliance, and degree programs led by experienced faculty.',
+      'Practical fire prevention drills, industrial hazard control, environmental compliance, and job-oriented diplomas led by experienced faculty.',
     bannerOffer: '35% Fee Discount on Safety Diplomas',
     imageKey: 'safety',
     subdomains: [
@@ -190,30 +190,6 @@ export const COURSE_DOMAINS: CourseDomain[] = [
             offer: '35% Off',
             summary:
               'Environmental management systems, waste treatment frameworks, and regulatory compliance training.',
-          },
-        ],
-      },
-      {
-        id: 'safety-degrees',
-        name: 'Bachelor’s & Master’s Programs',
-        description:
-          'University-aligned degree pathways in Applied Fire & Safety Management for long-term career advancement.',
-        courses: [
-          {
-            id: 'bachelor-afsm',
-            name: 'Bachelor’s in Applied Fire & Safety Management',
-            duration: 'Degree Program',
-            badge: 'New Intake',
-            summary:
-              'Undergraduate academic pathway covering industrial safety engineering, fire science, and emergency management.',
-          },
-          {
-            id: 'master-afsm',
-            name: 'Master’s in Applied Fire & Safety Management',
-            duration: 'Postgraduate Degree',
-            badge: 'Advanced',
-            summary:
-              'Senior-level safety governance, risk modeling, environmental auditing, and leadership for industrial facilities.',
           },
         ],
       },
@@ -528,10 +504,26 @@ export const COURSE_DOMAINS: CourseDomain[] = [
     subdomains: [
       {
         id: 'tech-service',
-        name: 'Hardware, Mobile & CCTV Services',
+        name: 'Electrical, Hardware & Technical Services',
         description:
-          'Lab-based hardware assembly, network setup, smartphone repair, and security camera installation.',
+          'Lab-based electrical/electronics fundamentals, technical trade workshops, PC hardware, networking, mobile repair, and CCTV installation.',
         courses: [
+          {
+            id: 'daee',
+            name: 'Diploma in Applied Electrical and Electronics',
+            duration: 'Diploma',
+            badge: 'Job Oriented',
+            summary:
+              'Hands-on training in AC/DC circuits, electrical machines, electronic devices, digital electronics, measurements, industrial control, wiring, and fault diagnostics.',
+          },
+          {
+            id: 'dttc',
+            name: 'Diploma in Technical Training Course',
+            duration: 'Diploma',
+            badge: 'Practical Track',
+            summary:
+              'Skill-oriented vocational training covering workplace safety (OHS/PPE), tool handling, schematic reading, equipment maintenance, troubleshooting, and calibration.',
+          },
           {
             id: 'hw-networking',
             name: 'Computer Hardware & Networking',
@@ -628,20 +620,36 @@ export const COURSE_DOMAINS: CourseDomain[] = [
     id: 'management-aviation',
     slug: 'management-aviation',
     number: '07',
-    name: 'Management, Aviation & Logistics',
-    shortName: 'Aviation & Mgmt',
+    name: 'Management, Hospitality & Aviation',
+    shortName: 'Mgmt & Hospitality',
     wing: 'SAI Fire & Safety Academy',
-    tagline: 'Global Service & Supply-Chain Careers',
+    tagline: 'Business, Hotel, Aviation & Shipping Careers',
     description:
-      'Career-focused programs preparing students for management, airline ground operations, cargo, and shipping industries.',
+      'Career-focused programs preparing students for business administration, hotel management, airline ground operations, cargo, and shipping industries.',
     imageKey: 'hero',
     subdomains: [
       {
         id: 'mgmt-streams',
-        name: 'Business, Aviation & Shipping Streams',
+        name: 'Business, Hospitality, Aviation & Shipping',
         description:
-          'Practical orientation into corporate operations, airport services, and global import-export logistics.',
+          'Practical orientation into business leadership, hospitality operations, airport services, and global import-export logistics.',
         courses: [
+          {
+            id: 'daba',
+            name: 'Diploma in Applied Business Administration',
+            duration: 'Diploma',
+            badge: 'Career Track',
+            summary:
+              'Principles of management, financial accounting, HR, marketing, business economics, operations, business law, and entrepreneurship fundamentals.',
+          },
+          {
+            id: 'dhm',
+            name: 'Diploma in Hotel Management',
+            duration: 'Diploma',
+            badge: 'Hospitality',
+            summary:
+              'Front office operations, housekeeping, food production, food & beverage service, guest relations, banquet planning, and hotel administration.',
+          },
           {
             id: 'mgmt-studies',
             name: 'Management Studies',

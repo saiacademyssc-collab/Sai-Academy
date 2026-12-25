@@ -15,6 +15,7 @@ import type {
 } from '../types/academy.js';
 
 const STORE_KEY = 'primary';
+const CURRENT_CATALOG_VERSION = 2;
 
 export class NotFoundError extends Error {
   constructor(message: string) {
@@ -34,17 +35,119 @@ function slugify(value: string): string {
 }
 
 export async function seedStoreIfEmpty(): Promise<void> {
-  const exists = await AcademyStoreModel.exists({ key: STORE_KEY });
-  if (exists) return;
+  const existing = await AcademyStoreModel.findOne({ key: STORE_KEY }).lean();
+  if (!existing) {
+    await AcademyStoreModel.create({
+      key: STORE_KEY,
+      info: structuredClone(ACADEMY_INFO),
+      divisions: structuredClone(DIVISIONS),
+      domains: structuredClone(COURSE_DOMAINS),
+      catalogVersion: CURRENT_CATALOG_VERSION,
+      updatedAt: new Date(),
+    });
+    console.log('[mongodb] seeded initial academy_store document');
+    return;
+  }
 
-  await AcademyStoreModel.create({
-    key: STORE_KEY,
-    info: structuredClone(ACADEMY_INFO),
-    divisions: structuredClone(DIVISIONS),
-    domains: structuredClone(COURSE_DOMAINS),
-    updatedAt: new Date(),
-  });
-  console.log('[mongodb] seeded initial academy_store document');
+  // One-time safe v2 catalog migration for existing MongoDB deployments:
+  // - Removes Bachelor's & Master's degree courses
+  // - Adds the 4 requested Diploma courses (Electrical/Electronics, Technical Training, Business Admin, Hotel Management)
+  // - Updates tagline to "Sun Software College • Since 2001"
+  if ((existing.catalogVersion ?? 1) < CURRENT_CATALOG_VERSION) {
+    const domains = structuredClone(existing.domains || []);
+    const info = structuredClone(existing.info);
+    const divisions = structuredClone(existing.divisions || []);
+
+    info.tagline = ACADEMY_INFO.tagline;
+    if (info.about?.englishHighlights) {
+      info.about.englishHighlights = info.about.englishHighlights.map((h) =>
+        h.toLowerCase().includes('bachelor') || h.toLowerCase().includes('master')
+          ? 'Wide pathway from foundational skills to career diplomas and PG diplomas'
+          : h
+      );
+    }
+
+    const firstDiv = divisions.find((d) => d.number === '01');
+    if (firstDiv) {
+      firstDiv.description = DIVISIONS[0].description;
+    }
+
+    // 1. Remove Bachelor's & Master's from Fire & Safety domain
+    const safetyDomain = domains.find((d) => d.id === 'fire-safety' || d.slug === 'fire-safety');
+    if (safetyDomain) {
+      safetyDomain.description = COURSE_DOMAINS[0].description;
+      safetyDomain.subdomains = safetyDomain.subdomains
+        .filter(
+          (sd) =>
+            sd.id !== 'safety-degrees' &&
+            !/bachelor|master/i.test(sd.name)
+        )
+        .map((sd) => ({
+          ...sd,
+          courses: sd.courses.filter(
+            (c) =>
+              c.id !== 'bachelor-afsm' &&
+              c.id !== 'master-afsm' &&
+              !/bachelor|master/i.test(c.name)
+          ),
+        }))
+        .filter((sd) => sd.courses.length > 0);
+    }
+
+    // 2. Add Electrical/Electronics & Technical Training diplomas to Domain 05
+    const techSeedDomain = COURSE_DOMAINS.find((d) => d.id === 'hardware-technical');
+    const techDomain = domains.find((d) => d.id === 'hardware-technical' || d.slug === 'hardware-technical');
+    if (techDomain && techSeedDomain) {
+      const seedSub = techSeedDomain.subdomains.find((s) => s.id === 'tech-service');
+      const targetSub = techDomain.subdomains.find((s) => s.id === 'tech-service');
+      if (seedSub && targetSub) {
+        targetSub.name = seedSub.name;
+        targetSub.description = seedSub.description;
+        for (const id of ['daee', 'dttc']) {
+          const courseToAdd = seedSub.courses.find((c) => c.id === id);
+          if (courseToAdd && !targetSub.courses.some((c) => c.id === id)) {
+            targetSub.courses.unshift(structuredClone(courseToAdd));
+          }
+        }
+      }
+    }
+
+    // 3. Add Applied Business Administration & Hotel Management diplomas to Domain 07
+    const mgmtSeedDomain = COURSE_DOMAINS.find((d) => d.id === 'management-aviation');
+    const mgmtDomain = domains.find((d) => d.id === 'management-aviation' || d.slug === 'management-aviation');
+    if (mgmtDomain && mgmtSeedDomain) {
+      mgmtDomain.name = mgmtSeedDomain.name;
+      mgmtDomain.shortName = mgmtSeedDomain.shortName;
+      mgmtDomain.tagline = mgmtSeedDomain.tagline;
+      mgmtDomain.description = mgmtSeedDomain.description;
+      const seedSub = mgmtSeedDomain.subdomains.find((s) => s.id === 'mgmt-streams');
+      const targetSub = mgmtDomain.subdomains.find((s) => s.id === 'mgmt-streams');
+      if (seedSub && targetSub) {
+        targetSub.name = seedSub.name;
+        targetSub.description = seedSub.description;
+        for (const id of ['dhm', 'daba']) {
+          const courseToAdd = seedSub.courses.find((c) => c.id === id);
+          if (courseToAdd && !targetSub.courses.some((c) => c.id === id)) {
+            targetSub.courses.unshift(structuredClone(courseToAdd));
+          }
+        }
+      }
+    }
+
+    await AcademyStoreModel.findOneAndUpdate(
+      { key: STORE_KEY },
+      {
+        $set: {
+          info,
+          divisions,
+          domains,
+          catalogVersion: CURRENT_CATALOG_VERSION,
+          updatedAt: new Date(),
+        },
+      }
+    );
+    console.log('[mongodb] migrated academy_store to catalogVersion=2');
+  }
 }
 
 export async function getStore(): Promise<StoreData> {

@@ -10,6 +10,7 @@ export interface AcademyStoreDocument {
   info: AcademyInfo;
   divisions: Division[];
   domains: CourseDomain[];
+  catalogVersion?: number;
   updatedAt: Date;
 }
 
@@ -19,6 +20,7 @@ const academyStoreSchema = new Schema<AcademyStoreDocument>(
     info: { type: Schema.Types.Mixed, required: true },
     divisions: { type: Schema.Types.Mixed, required: true, default: [] },
     domains: { type: Schema.Types.Mixed, required: true, default: [] },
+    catalogVersion: { type: Number, default: 1 },
     updatedAt: { type: Date, required: true, default: Date.now },
   },
   {

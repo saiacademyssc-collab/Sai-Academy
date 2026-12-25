@@ -334,7 +334,7 @@ export function CoursesPage({
       </section>
 
       {/* Filter bar */}
-      <div className="sticky top-[72px] z-30 bg-white border-b border-line shadow-sm">
+      <div className="sticky top-[84px] z-30 bg-white border-b border-line shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
             {/* Horizontal domain pills */}
