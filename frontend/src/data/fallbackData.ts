@@ -29,11 +29,11 @@ export const ACADEMY_INFO: AcademyInfo = {
   emails: [
     {
       label: 'Sun Software College',
-      address: 'SunSoftwareCollege2001@gmail.com',
+      address: 'sunsoftwarecollege2001@gmail.com',
     },
     {
       label: 'SAI Fire & Safety College',
-      address: 'Saifiresafetycollege@gmail.com',
+      address: 'saifiresafetycollege@gmail.com',
     },
   ],
   offers: [

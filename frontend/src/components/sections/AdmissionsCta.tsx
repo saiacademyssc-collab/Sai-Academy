@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, MapPin, Phone } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
 import { academyApi } from '../../services/api';
 import type { AcademyInfo, CourseDomain } from '../../types/academy';
 import {
@@ -126,6 +126,14 @@ export function AdmissionsCta({ info, domains }: AdmissionsCtaProps) {
                     Campus Address
                   </p>
                   <p className="mt-1 text-[15px] font-medium leading-relaxed">
+                    <strong className="font-display font-bold tracking-wide">
+                      {info.name}
+                    </strong>
+                    <br />
+                    <strong className="font-display font-semibold">
+                      Sun Software College
+                    </strong>
+                    <br />
                     {info.addressLine1},<br />
                     {info.addressLine2}
                   </p>
@@ -152,14 +160,46 @@ export function AdmissionsCta({ info, domains }: AdmissionsCtaProps) {
                       href={`tel:+91${RAW_MOBILE}`}
                       className="hover:underline underline-offset-4"
                     >
-                      {DISPLAY_MOBILE}
+                      {info.mobileDisplay || DISPLAY_MOBILE}
                     </a>
                     <a
                       href={`tel:${RAW_LANDLINE}`}
                       className="hover:underline underline-offset-4"
                     >
-                      {DISPLAY_LANDLINE}
+                      {info.landlineDisplay || DISPLAY_LANDLINE}
                     </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 pt-2">
+                <Mail className="w-5 h-5 shrink-0 mt-0.5 text-white" />
+                <div className="space-y-1 min-w-0">
+                  <p className="font-display font-bold text-sm uppercase tracking-wider text-white/80">
+                    Email
+                  </p>
+                  <div className="space-y-1 text-[14px] sm:text-[15px] font-medium">
+                    {(info.emails && info.emails.length > 0
+                      ? info.emails
+                      : [
+                          {
+                            label: 'Sun Software College',
+                            address: 'sunsoftwarecollege2001@gmail.com',
+                          },
+                          {
+                            label: 'SAI Fire & Safety College',
+                            address: 'saifiresafetycollege@gmail.com',
+                          },
+                        ]
+                    ).map((item) => (
+                      <a
+                        key={item.address}
+                        href={`mailto:${item.address.toLowerCase()}`}
+                        className="block break-all hover:underline underline-offset-4"
+                      >
+                        {item.address.toLowerCase()}
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>

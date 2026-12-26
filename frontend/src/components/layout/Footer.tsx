@@ -113,6 +113,14 @@ export function Footer({
             <div className="flex items-start gap-2.5 text-sm text-white/85">
               <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <p className="leading-relaxed">
+                <strong className="font-display font-bold text-white">
+                  {info.name}
+                </strong>
+                <br />
+                <span className="font-medium text-white/95">
+                  Sun Software College
+                </span>
+                <br />
                 {info.addressLine1}
                 <br />
                 {info.addressLine2}
